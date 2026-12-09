@@ -963,7 +963,6 @@
     display: inline-block;
     margin-top: .08em;
     color: var(--forest-600);
-    font-family: Vazirmatn, "Sahel FD", Tahoma, Arial, sans-serif;
     font-size: .92em;
     font-style: normal;
     font-weight: 700;
@@ -978,6 +977,10 @@
   html[data-language="fa"] .departure-time,
   html[data-language="fa"] .matrix-table {
     font-family: "Sahel FD", Vazirmatn, Tahoma, sans-serif;
+  }
+
+  html[data-language="fa"] .hero :is(h1, h1 em, button, .eyebrow, .status-pill) {
+    font-family: inherit;
   }
 
   html[dir="rtl"] .skip-link { inset: 12px 12px auto auto; }
