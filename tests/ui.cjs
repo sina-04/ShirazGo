@@ -183,16 +183,25 @@ async function journeyInView(page) {
     assert.equal(await page.locator('#matrixTable tbody tr').count(), 5);
     console.log('PASS Line 2 durations in both directions and matrix-to-planner navigation');
 
-    await page.evaluate(() => updateDepartureCountdown(departureCountdownTarget + (4 * 60 * 1000)));
-    assert.equal(await page.locator('.progress-stop[data-visual-index="2"]').getAttribute('class').then(value => value.includes('is-next')), true);
-    assert.equal(await page.locator('.journey-pulse').isVisible(), true);
-    assert.match(await page.locator('#departureCountdown').innerText(), /Basij/);
+    // Read the simulated state before the next timer tick restores the device time.
+    const journeyAt = elapsedMs => page.evaluate(elapsed => {
+      updateDepartureCountdown(departureCountdownTarget + elapsed);
+      return {
+        nextStop: document.querySelector('.progress-stop.is-next').dataset.visualIndex,
+        pulseVisible: document.querySelector('.journey-pulse').checkVisibility(),
+        countdown: document.querySelector('#departureCountdown').innerText
+      };
+    }, elapsedMs);
+    const line2Progress = await journeyAt(4 * 60 * 1000);
+    assert.equal(line2Progress.nextStop, '2');
+    assert.equal(line2Progress.pulseVisible, true);
+    assert.match(line2Progress.countdown, /Basij/);
     await page.locator('#metroLine').selectOption('line1');
     await page.locator('#fromStation').selectOption('0');
     await page.locator('#toStation').selectOption('4');
-    await page.evaluate(() => updateDepartureCountdown(departureCountdownTarget + 121000));
-    assert.equal(await page.locator('.progress-stop[data-visual-index="2"]').getAttribute('class').then(value => value.includes('is-next')), true);
-    assert.match(await page.locator('#departureCountdown').innerText(), /Forsat-e Shirazi/);
+    const line1Progress = await journeyAt(121000);
+    assert.equal(line1Progress.nextStop, '2');
+    assert.match(line1Progress.countdown, /Forsat-e Shirazi/);
     console.log('PASS live journey pulse advances at two-minute Line 1 and published Line 2 station intervals');
 
     await page.locator('#themeToggle').focus();
